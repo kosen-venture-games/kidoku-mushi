@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>既読無視 攻略ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>
+/* Layout: one narrow reading column on the game's night palette. Spoilers live in <details> so the reader opens only what they need. */
+:root{
+  color-scheme:dark;
+  --bg:#120c14; --panel:#1d1320; --panel2:#26182a; --fg:#fbe9f2; --sub:#c9a9bb; --rule:rgba(255,179,209,.18);
+  --pink:#ff5fa2; --pink2:#ffb3d1; --blood:#ff3b5c; --ok:#4fd07a; --yami:#9d88e0; --ikari:#ff6b6b; --gold:#ffd36b;
+  --display:"Dela Gothic One", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.8;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(48px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:40px}
+a{color:var(--pink2)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.top a{text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:6px 14px}
+header h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,9vw,42px);line-height:1.2;margin:8px 0 12px;color:var(--pink);text-wrap:balance}
+header h1 small{display:block;font-size:.38em;color:var(--sub);letter-spacing:.2em;margin-bottom:6px;font-family:var(--body);font-weight:700}
+header p{margin:0;color:var(--fg)}
+.warn{margin-top:14px;font-size:13px;color:var(--sub);border-left:2px solid var(--pink);padding-left:10px}
+section{display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.35;margin:0;color:var(--fg);text-wrap:balance}
+h2 .no{color:var(--pink);margin-right:8px;font-size:.8em}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.muted{color:var(--sub);font-size:13px}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+
+/* ルール表 */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--panel);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font-size:11px;letter-spacing:.12em;color:var(--sub);font-weight:600}
+.fact span{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+tr:last-child td{border-bottom:0}
+th{font-size:11px;letter-spacing:.1em;color:var(--sub);font-weight:600;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 気分カード */
+.moods{display:flex;flex-direction:column;gap:10px}
+.mood{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--panel);border-radius:14px;padding:14px}
+.ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px}
+.ava.amae{background:linear-gradient(150deg,#ffc2dc,#ff7fb5);color:#5a0f33}
+.ava.yami{background:linear-gradient(150deg,#b9a6e8,#5b4a8f);color:#f3ecff}
+.ava.ikari{background:linear-gradient(150deg,#ff9b9b,#d7263d);color:#fff}
+.mood h3{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.mood h3 code{font-family:var(--body);font-size:12px;font-weight:400;color:var(--sub);background:var(--panel2);border-radius:6px;padding:1px 8px}
+.mood dl{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;line-height:1.6}
+.mood dt{font-weight:700;white-space:nowrap}
+.mood dd{margin:0}
+.mood dt.good{color:var(--ok)}
+.mood dt.bad{color:var(--ikari)}
+
+/* エンディング */
+.ends{display:flex;flex-direction:column;gap:8px}
+details{background:var(--panel);border-radius:12px}
+summary{cursor:pointer;list-style:none;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--sub);font-size:14px}
+details[open] summary::after{content:"－"}
+.rank{font-size:10px;font-weight:800;letter-spacing:.16em;padding:2px 7px;border-radius:4px;background:var(--blood);color:#fff;white-space:nowrap}
+.rank.n{background:#8a7a90}.rank.g{background:var(--pink);color:#2a0716}.rank.t{background:linear-gradient(90deg,var(--pink),var(--gold));color:#2a0716}
+.st{display:flex;flex-direction:column;min-width:0;line-height:1.45}
+.st b{font-size:15px}
+.st span{font-size:12px;color:var(--sub)}
+.body{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.body ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.odds{font-size:12px;color:var(--gold)}
+
+/* 場面別 */
+.scene td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sub)}
+.tag{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.tag.amae{background:#ff7fb5;color:#3a0820}.tag.yami{background:var(--yami);color:#160c30}.tag.ikari{background:var(--ikari);color:#2a0505}
+.big summary{font-weight:700}
+.ng{color:var(--ikari)}
+
+.tips{display:flex;flex-direction:column;gap:10px}
+.tip{background:var(--panel);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tip b{font-size:14px}
+.tip span{font-size:13px;color:var(--sub);line-height:1.7}
+.order{counter-reset:o;list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.order li{counter-increment:o;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.order li::before{content:counter(o);width:28px;height:28px;border-radius:50%;background:var(--panel2);color:var(--pink);display:grid;place-items:center;font-weight:800;font-size:13px}
+footer{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.cta{display:inline-block;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:800;border-radius:999px;padding:14px 32px;letter-spacing:.06em}
+@media (max-width:330px){.facts{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="./">‹ ゲームに戻る</a><span class="muted">全9エンディング対応</span></div>
+
+  <header>
+    <h1><small>既読無視は、許さない。</small>攻略ノート</h1>
+    <p>エンディングを全部集めたい人のためのメモです。上から順に、軽いヒントから答えに近い内容になっています。手順と正解表は、タップしたときだけ開きます。</p>
+    <p class="warn">回収したエンディングは、遊んだ端末とブラウザの中に記録されます。別のスマホやブラウザで遊ぶと、記録は引き継がれません。</p>
+  </header>
+
+  <section>
+    <h2><span class="no">01</span>ルールのおさらい</h2>
+    <div class="facts">
+      <div class="fact"><b>スタート時</b><span>好感 50 ／ 不安 35</span></div>
+      <div class="fact"><b>即バッドエンド</b><span>不安 100 か 好感 0</span></div>
+      <div class="fact"><b>場面の数</b><span>本編10 ＋ ランダム3</span></div>
+      <div class="fact"><b>ゴール</b><span>朝 7:00 まで続ける</span></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>難易度</th><th>制限時間</th><th>追いLINE1回</th><th>場面ごとの自然増</th></tr></thead>
+        <tbody>
+          <tr><td>ゆるめ</td><td class="num">25秒</td><td class="num">不安 +10</td><td class="num">不安 +2</td></tr>
+          <tr><td>ふつう</td><td class="num">12秒</td><td class="num">不安 +14</td><td class="num">不安 +4</td></tr>
+          <tr><td>鬼</td><td class="num">6秒</td><td class="num">不安 +18</td><td class="num">不安 +6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">追いLINEが来ると好感も 4 下がり、みゆの気分は「怒り」に変わります。不安は、場面が進むだけで少しずつ上がります。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>いちばん大事なこと：気分を読む</h2>
+    <p>みゆには3つの気分があり、<b>同じ返事でも気分によって効いたり逆効果になったりします。</b>気分は場面ごとに変わります。ヒントはトーク画面上の<b>ステータスメッセージ</b>と<b>アイコンの色</b>だけです。</p>
+    <div class="moods">
+      <div class="mood">
+        <div class="ava amae">み</div>
+        <div>
+          <h3>甘えたい <code>🎀かまって</code> <code>ピンク</code></h3>
+          <dl>
+            <dt class="good">効く</dt><dd>甘い言葉（「かわいい」「大好き」「みゆが一番」）。さらに好感 +4・不安 −4</dd>
+            <dt class="bad">逆効果</dt><dd>説明や正論（「そういうのいいから」）、謝ること（「なんで謝るの？」）</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="mood">
+        <div class="ava yami">み</div>
+        <div>
+          <h3>病み <code>🌙 ねむれない夜</code> <code>紫</code></h3>
+          <dl>
+            <dt class="good">効く</dt><dd>気持ちを聞く（「どうしたの？」）で不安 −8。行動で示す（「帰るね」「通話しよ」）で不安 −4</dd>
+            <dt class="bad">逆効果</dt><dd>甘い言葉（「どうせ口だけでしょ」で不安 +18）、正論（不安 +12）</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="mood">
+        <div class="ava ikari">み</div>
+        <div>
+          <h3>怒り <code>。</code> <code>赤</code></h3>
+          <dl>
+            <dt class="good">効く</dt><dd>謝る（不安 −8）。行動で示す返事も無難</dd>
+            <dt class="bad">逆効果</dt><dd>甘い言葉（「ごまかさないで」で不安 +18）、質問（「自分で考えて」で不安 +12）、素っ気ない返事（さらに不安 +8）</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <p class="muted">不安が高いほど、病みと怒りが出やすくなります（不安40未満なら半分以上が甘えたい、70以上なら9割が病みか怒り）。不安を低く保つと、気分も読みやすくなります。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>エンディング9種の取り方</h2>
+    <p class="muted">見出しが軽いヒント、開くと具体的な手順です。</p>
+    <div class="ends">
+      <details>
+        <summary><span class="rank">BAD</span><span class="st"><b>鬼電END</b><span>放っておくとどうなる？</span></span></summary>
+        <div class="body">
+          <ol><li>トークが始まったら、何も返さずに待つ</li><li>追いLINEと不在着信が続き、不安が100になると到達</li></ol>
+          <p class="odds">確実に取れます。「鬼」なら1分ほど、「ゆるめ」でも3分ほど</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank">BAD</span><span class="st"><b>家の前にいるEND</b><span>返事で不安を限界まで上げる</span></span></summary>
+        <div class="body">
+          <ol><li>「飲み会」「それ答える必要ある？」「そうかもね（笑）」のような冷たい返事を選び続ける</li><li>返信した結果、不安が100になると到達（放置で100になると鬼電ENDになる）</li></ol>
+          <p class="odds">確実に取れます。3〜4回の返信で到達します</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank">BAD</span><span class="st"><b>ブロックEND</b><span>いちばんの難関。好感だけを0に</span></span></summary>
+        <div class="body">
+          <p>選択肢だけでは、好感が0になる前に不安が100になってしまい、取れません。<b>自由入力が必要</b>です。</p>
+          <ol>
+            <li>難易度は「ゆるめ」にする</li>
+            <li>不安が60未満のうちは、自由入力で暴言を送る（「うざい」「めんどくさい」「無理」など）。好感が25下がります</li>
+            <li>同じ文を2回送ると「コピペ？」判定になるので、毎回ちがう言葉にする</li>
+            <li>不安が60以上になったら、気分に合った一番やさしい選択肢で不安を下げる（下の正解表を参照）</li>
+            <li>電話には出る。2と4を繰り返して、好感が0になれば到達</li>
+          </ol>
+          <p class="odds">この手順でも成功は4回に1回ほど。気分の運が絡むので、失敗したら気にせずやり直してください</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank">BAD</span><span class="st"><b>距離を置くEND</b><span>最後の場面まで行くと見つかる</span></span></summary>
+        <div class="body">
+          <ol><li>2:40の「明日、会える？」まで生き残る</li><li>「ちょっと距離置きたいかも」を選ぶ</li></ol>
+          <p class="odds">最後の場面まで行ければ確実です</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank">BAD</span><span class="st"><b>元カノ発覚END</b><span>この夜いちばんの地雷を踏む</span></span></summary>
+        <div class="body">
+          <ol><li>2:40の「明日、会える？」まで生き残る</li><li>「ごめん、明日はリサと会う約束してて…」を選ぶ</li></ol>
+          <p class="odds">最後の場面まで行ければ確実です</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank n">NORMAL</span><span class="st"><b>位置情報共有END</b><span>朝は来たけど、不安は高いまま</span></span></summary>
+        <div class="body">
+          <ol><li>朝まで生き残る</li><li>朝の時点で不安が55以上なら到達</li><li>不安を50〜70くらいに保ちながら進めて、最後は「明日はバイトだから、明後日でもいい？」（不安 +10）を選ぶと調整しやすい</li></ol>
+          <p class="odds">不安が80を超えると危ないので、上がりすぎたら気分に合った返事で下げる</p>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank n">NORMAL</span><span class="st"><b>なんとか朝END</b><span>そこそこの返事で朝まで</span></span></summary>
+        <div class="body">
+          <ol><li>朝まで生き残り、不安55未満にする</li><li>ただし「好感75以上・不安35以下」は満たさないようにする</li><li>気分を気にせず、無難な選択肢を選んでいくと着きやすい</li></ol>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank g">GOOD</span><span class="st"><b>ひとまず安心END</b><span>TRUEに一歩届かない朝</span></span></summary>
+        <div class="body">
+          <ol><li>朝の時点で好感75以上・不安35以下にする（TRUEの条件は満たさない）</li><li>TRUEと同じように進めて、最後だけ「明日はバイトだから、明後日でもいい？」を選ぶと、不安が20を超えてGOODに落ちやすい</li></ol>
+        </div>
+      </details>
+      <details>
+        <summary><span class="rank t">TRUE</span><span class="st"><b>朝まで寄り添ったEND</b><span>毎回、気分を読み当てる</span></span></summary>
+        <div class="body">
+          <ol>
+            <li>朝の時点で好感90以上・不安20以下にする</li>
+            <li>返事の前に、毎回ステータスメッセージとアイコンの色で気分を確認する</li>
+            <li>下の「場面別の正解表」のとおりに返す。理不尽イベントも同じ考え方で返す</li>
+            <li>追いLINEを出さない（出ると気分が怒りに変わり、不安も上がる）</li>
+            <li>最後は「もちろん。駅まで迎えに行くね」</li>
+          </ol>
+          <p class="odds">気分を毎回当てられれば、「鬼」でもほぼ確実に取れます。最初は「ゆるめ」で、気分の確認に慣れるのがおすすめ</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>場面別の正解表</h2>
+    <p class="muted">完全なネタバレです。同じ場面でも気分で答えが変わります。選択肢の並び順は毎回シャッフルされます。</p>
+    <details class="big">
+      <summary><span></span><span class="st"><b>本編10場面を開く</b><span>時刻と、みゆの最後のメッセージで場面を探す</span></span></summary>
+      <div class="body">
+        <div class="tbl">
+          <table class="scene">
+            <thead><tr><th>時刻</th><th>場面</th><th>気分ごとの正解</th></tr></thead>
+            <tbody>
+              <tr><td>22:04</td><td>いま何してるの？</td><td>どの気分でも「ごめん！サークルの飲み会中だよ。どうした？」<br><span class="ng">「家でゴロゴロ」は嘘がバレて、2:40にも蒸し返される</span></td></tr>
+              <tr><td>22:11</td><td>女の子もいるの？</td><td><span class="tag amae">甘え</span>「ずっとみゆの話してるよ」<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「みんなで写真撮って送るね」（0:24に少し蒸し返される）</td></tr>
+              <tr><td>22:26</td><td>飲み会のほうが大事なんだね</td><td><span class="tag amae">甘え</span>「みゆが一番だよ」<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「いまから抜けて帰るね」（0:24に蒸し返されても、こちらが得）</td></tr>
+              <tr><td>22:47</td><td>前髪切ったの。どう？</td><td>どの気分でも「え、かわいい！めっちゃ似合ってる」。ほかは全部もっと悪い</td></tr>
+              <tr><td>23:08</td><td>先輩にフォローされた</td><td><span class="tag amae">甘え</span>「ちょっとやきもちやく」<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「誰それ。ブロックしといて」</td></tr>
+              <tr><td>23:31</td><td>電話</td><td><span class="tag amae">甘え</span><span class="tag yami">病み</span>「応答」<br><span class="tag ikari">怒り</span>応答すると無言の長電話（好感 −5・不安 +10）。「あとでかける」（好感 −4・不安 +12）とほぼ同じ損なので、どちらでもよい。拒否は一番悪い</td></tr>
+              <tr><td>0:02</td><td>ほんとに好き？</td><td><span class="tag amae">甘え</span>「大好き。何回でも言うよ」<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「急にどうしたの？何かあった？」</td></tr>
+              <tr><td>0:24</td><td>元カノをフォローしてる</td><td><span class="tag amae">甘え</span><span class="tag yami">病み</span>「スマホ見せてもいいよ、何もないから」<br><span class="tag ikari">怒り</span>「ごめん、忘れてた。いま外すね」</td></tr>
+              <tr><td>1:13</td><td>寝落ち通話して</td><td>どの気分でも「いいよ、つなご」</td></tr>
+              <tr><td>2:40</td><td>明日、会える？</td><td>どの気分でも「もちろん。駅まで迎えに行くね」</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+    <details class="big">
+      <summary><span></span><span class="st"><b>理不尽イベント5種を開く</b><span>毎回このうち3つが、本編のあいだにランダムで入る</span></span></summary>
+      <div class="body">
+        <div class="tbl">
+          <table class="scene">
+            <thead><tr><th>イベント</th><th>気分ごとの正解</th></tr></thead>
+            <tbody>
+              <tr><td>「やっぱなんでもない」</td><td>どの気分でも「なんでもなくないでしょ。どうしたの？」<br><span class="ng">「わかった」は大きく減点</span></td></tr>
+              <tr><td>「べつに怒ってないけど」</td><td>どの気分でも「ごめん、怒ってるよね。何がいやだった？」<br><span class="ng">「よかった！」は大きく減点</span></td></tr>
+              <tr><td>「夢で浮気してた。謝って」</td><td><span class="tag amae">甘え</span>「夢でもみゆしか見てないよ」（謝ると「なんで謝るの？」）<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「夢の中のおれ、最低だね。ほんとごめん」</td></tr>
+              <tr><td>「どっちの服がいい？」</td><td>正解はAかBのどちらかで、毎回ランダム。AかBを選ぶのが一番まし（当たれば好感 +8・不安 −10）<br><span class="ng">「どっちもかわいい」「着たいほうでいいよ」は必ず減点</span></td></tr>
+              <tr><td>「既読まで2分かかったよね」</td><td><span class="tag amae">甘え</span>「みゆのこと考えてたら遅くなった」<br><span class="tag yami">病み</span><span class="tag ikari">怒り</span>「ごめん、すぐ見られなくて」</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>知っておくと得する小ワザ</h2>
+    <div class="tips">
+      <div class="tip"><b>早すぎる返信は疑われる</b><span>選択肢が出てから2秒以内に返すと「ずっとスマホ見てたの？」と不安 +8（1回のプレイで2回まで）。慌てず3秒は待つ。</span></div>
+      <div class="tip"><b>トーク画面のタップで早送り</b><span>みゆの「入力中…」はトーク画面をタップすると飛ばせます。制限時間は選択肢が出てから数え始めるので、早送りしても損はしません。</span></div>
+      <div class="tip"><b>自由入力の判定はキーワード</b><span>「ごめん」は謝る、「どうしたの」「何かあった」「さみしい」は気分を聞く、「好き」「かわいい」「会いたい」は甘い言葉として扱われます。「ごめん、どうしたの？」のように両方入れると、謝るとして判定されます。気分ごとの効き方は選択肢と同じです。</span></div>
+      <div class="tip"><b>長文はボーナス、コピペは減点</b><span>40文字以上の気持ちのこもった文は「長文うれしい…」で不安がさらに −6。前と同じ文は「コピペ？」で大きく減点。甘い言葉を続けて送ると「それ、さっきも聞いた」で効きが落ちます。</span></div>
+      <div class="tip"><b>過去の選択は蒸し返される</b><span>「家でゴロゴロ」（嘘）は2:40に不安 +10、「写真送るね」は0:24に不安 +6、「今から帰るね」は0:24に不安 +12。それでも、気分によってはその場で選んだほうが得です。</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>効率のいい回収順</h2>
+    <ol class="order">
+      <li><span><b>鬼電END</b>：「鬼」で開始して、何もせず待つ（1分ほど）</span></li>
+      <li><span><b>家の前にいるEND</b>：冷たい返事を選び続ける</span></li>
+      <li><span><b>TRUE</b>：「ゆるめ」で気分を読みながら正解表どおりに返す</span></li>
+      <li><span><b>距離を置く／元カノ発覚／ひとまず安心</b>：TRUEと同じように2:40まで進めて、最後の選択だけ変える（3周）</span></li>
+      <li><span><b>位置情報共有／なんとか朝</b>：わざと少し外しながら朝まで行き、不安を55以上／未満に調整する</span></li>
+      <li><span><b>ブロックEND</b>：最後に、運だめしで何度か挑戦する</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <a class="cta" href="./">ゲームに戻る</a>
+    <p class="muted">※ 登場人物・出来事はすべてフィクションです。</p>
+  </footer>
+</div>
+</body>
+</html>
