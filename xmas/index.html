@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>既読無視は許さない 聖夜編</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>
+/* Layout: one phone-width column. Title/ending = 地雷系 night lockscreen; play = messenger chat (blue wall, white/green bubbles). */
+:root{
+  --chat:#8ba8d3; --her:#ffffff; --herfg:#16181d; --me:#8de055; --mefg:#10170b;
+  --bar:#f6f7fa; --barfg:#16181d; --sub:#4f5d72; --line:#d9dee7;
+  --choice:#ffffff; --choicefg:#16181d; --choiceline:#b9c6da;
+  --sys:rgba(20,30,50,.32); --sysfg:#ffffff;
+  --love:#ff5fa2; --anx:#e5484d; --ok:#2fb24c;
+  --night:#120c14; --night2:#2a1424; --nightfg:#fbe9f2; --nightsub:#c9a9bb;
+  --pink:#ff5fa2; --pink2:#ffb3d1; --blood:#ff3b5c;
+  --display:"Dela Gothic One", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --chat:#1c2230; --her:#2d3341; --herfg:#eef1f6; --me:#5fc443; --mefg:#0b1407;
+  --bar:#13161d; --barfg:#eef1f6; --sub:#9aa6b8; --line:#2a303c;
+  --choice:#232936; --choicefg:#eef1f6; --choiceline:#3a4456;
+  --sys:rgba(255,255,255,.12); --sysfg:#dfe5ee; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --chat:#1c2230; --her:#2d3341; --herfg:#eef1f6; --me:#5fc443; --mefg:#0b1407;
+  --bar:#13161d; --barfg:#eef1f6; --sub:#9aa6b8; --line:#2a303c;
+  --choice:#232936; --choicefg:#eef1f6; --choiceline:#3a4456;
+  --sys:rgba(255,255,255,.12); --sysfg:#dfe5ee; color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--barfg);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:var(--chat)}
+.screen{position:absolute;inset:0}
+
+/* ---------- title ---------- */
+.title{background:radial-gradient(120% 70% at 50% 0%, #4a1634 0%, var(--night2) 35%, var(--night) 75%);color:var(--nightfg);overflow-y:auto;padding:0 16px}
+.title-in{display:flex;flex-direction:column;gap:22px;padding-block:28px 32px;min-height:100%;box-sizing:border-box}
+.lock{text-align:center;display:flex;flex-direction:column;gap:2px}
+.lock-date{font-size:13px;color:var(--nightsub);letter-spacing:.08em}
+.lock-time{font-size:64px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.notifs{display:flex;flex-direction:column;gap:6px}
+.notif{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:14px;padding:9px 12px;animation:drop .5s cubic-bezier(.2,.8,.3,1.2) both}
+.notif:nth-child(1){animation-delay:.2s}.notif:nth-child(2){animation-delay:.7s}.notif:nth-child(3){animation-delay:1.1s}.notif:nth-child(4){animation-delay:1.4s}.notif:nth-child(5){animation-delay:1.6s}
+.notif .ic{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--ok);color:#fff;font-size:15px;font-weight:700}
+.notif .tx{min-width:0;flex:1;font-size:13px;line-height:1.35}
+.notif .tx b{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.notif .tx b span{font-weight:400;color:var(--nightsub)}
+.notif.missed .ic{background:var(--blood)}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+.logo{font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw,54px);line-height:1.12;margin:0;color:var(--pink);text-wrap:balance;letter-spacing:.01em;text-shadow:0 0 24px rgba(255,95,162,.45)}
+.logo small{display:block;font-size:.36em;color:var(--nightfg);letter-spacing:.2em;margin-bottom:8px;text-shadow:none}
+.lead{margin:0;font-size:15px;line-height:1.8;color:var(--nightfg)}
+.howto{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--nightsub);line-height:1.6}
+.howto li::before{content:"♡ ";color:var(--pink)}
+.lbl{font-size:11px;letter-spacing:.14em;color:var(--nightsub);margin:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:1px solid rgba(255,179,209,.35);background:transparent;border-radius:12px;padding:10px 4px;color:var(--nightfg);display:flex;flex-direction:column;gap:2px;align-items:center}
+.seg button span{font-size:11px;color:var(--nightsub);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#1a0610}
+.seg button[aria-pressed="true"] span{color:#4a1030}
+.start{border:0;border-radius:999px;background:var(--nightfg);color:var(--night);font-weight:800;font-size:17px;padding:16px;letter-spacing:.06em;box-shadow:0 10px 30px rgba(255,95,162,.35)}
+.start:active{transform:scale(.98)}
+.fine{font-size:11px;line-height:1.7;color:var(--nightsub);margin:0}
+.coll{display:flex;flex-wrap:wrap;gap:6px}
+.coll span{font-size:11px;border-radius:999px;padding:4px 9px;border:1px dashed rgba(255,179,209,.3);color:var(--nightsub)}
+.coll span.got{border-style:solid;border-color:var(--pink2);color:var(--nightfg)}
+.coll span.got.bad{border-color:var(--blood)}
+
+/* ---------- chat ---------- */
+.chat{display:flex;flex-direction:column;background:var(--chat);transition:background .6s}
+.chat.danger{background:linear-gradient(var(--chat),var(--chat)),var(--chat);box-shadow:inset 0 0 90px rgba(229,72,77,.45)}
+.hdr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bar);color:var(--barfg);border-bottom:1px solid var(--line)}
+.hdr .back{background:none;border:0;font-size:26px;line-height:1;padding:0 4px;color:var(--barfg)}
+.ava{width:34px;height:34px;border-radius:50%;flex:none;background:linear-gradient(150deg,#ffc2dc,#ff7fb5);display:grid;place-items:center;color:#5a0f33;font-weight:800;font-size:15px}
+.hdr .nm{flex:1;min-width:0;font-weight:700;font-size:16px;display:flex;flex-direction:column}
+.hdr .nm span{font-size:11px;font-weight:400;color:var(--sub)}
+.hdr .icons{display:flex;gap:14px;color:var(--barfg)}
+.hdr svg{width:22px;height:22px;display:block}
+.meters{display:flex;gap:12px;align-items:center;padding:7px 16px;background:var(--bar);border-bottom:1px solid var(--line);font-size:11px;color:var(--sub)}
+.meter{flex:1;min-width:0;display:flex;align-items:center;gap:6px;position:relative}
+.meter b{font-weight:600;white-space:nowrap}
+.meter .trk{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter .fill{height:100%;border-radius:3px;transition:width .5s}
+.meter.love .fill{background:var(--love)}
+.meter.anx .fill{background:var(--anx)}
+.meter .num{font-variant-numeric:tabular-nums;width:22px;text-align:right;color:var(--barfg)}
+.meter .dl{position:absolute;right:0;top:-14px;font-weight:800;font-size:12px;animation:floatup 1.3s ease-out forwards;pointer-events:none}
+@keyframes floatup{from{opacity:1;transform:translateY(4px)}to{opacity:0;transform:translateY(-10px)}}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--barfg);font-size:13px}
+.anx.hot .num{color:var(--anx)}
+
+.log{flex:1;overflow-y:auto;padding:12px 16px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.day{align-self:center;background:var(--sys);color:var(--sysfg);font-size:11px;padding:3px 10px;border-radius:999px;margin:4px 0}
+.sys{align-self:center;background:var(--sys);color:var(--sysfg);font-size:12px;padding:5px 12px;border-radius:999px;text-align:center;max-width:90%;line-height:1.5;animation:pop .25s ease-out}
+.row{display:flex;align-items:flex-end;gap:6px;max-width:100%;animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row.her{align-self:flex-start}
+.row.me{align-self:flex-end;flex-direction:row-reverse}
+.ava.m-yami{background:linear-gradient(150deg,#b9a6e8,#5b4a8f);color:#f3ecff}
+.ava.m-ikari{background:linear-gradient(150deg,#ff9b9b,#d7263d);color:#fff}
+.ava{transition:background .4s}
+.row .ava{width:36px;height:36px;align-self:flex-start;font-size:14px}
+.row.cont .ava{visibility:hidden}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.row.her .who{font-size:11px;color:var(--sysfg);opacity:.9}
+.row.cont .who{display:none}
+.bub{padding:8px 12px;border-radius:18px;font-size:15px;line-height:1.5;max-width:68vw;word-break:break-word;white-space:pre-wrap}
+@media (min-width:480px){.bub{max-width:300px}}
+.row.her .bub{background:var(--her);color:var(--herfg);border-top-left-radius:6px}
+.row.me .bub{background:var(--me);color:var(--mefg);border-top-right-radius:6px}
+.row.cont.her .bub{border-top-left-radius:18px}
+.meta{display:flex;flex-direction:column;font-size:10px;color:var(--sysfg);line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.95}
+.row.me .meta{align-items:flex-end}
+.stamp{font-size:64px;line-height:1;padding:2px}
+.photo{width:170px;border-radius:14px;overflow:hidden;display:block;background:var(--her)}
+.photo svg{display:block;width:100%;height:auto}
+.miss,.callb{display:flex;align-items:center;gap:10px}
+.miss .ci,.callb .ci{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.miss .ci{background:var(--anx);color:#fff}
+.callb .ci{background:var(--ok);color:#fff}
+.miss small,.callb small{display:block;font-size:11px;opacity:.7}
+.typing{display:flex;gap:4px;padding:13px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--sub);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+
+.dock{background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.timer{display:flex;align-items:center;gap:8px;padding:8px 16px 0;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.timer .trk{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.timer .fill{height:100%;background:var(--ok);width:100%;transition:width .2s linear}
+.timer.warn{color:var(--anx)}
+.timer.warn .fill{background:var(--anx)}
+.choices{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 16px 4px;max-height:42vh;overflow-y:auto}
+.choices button{text-align:left;background:var(--choice);color:var(--choicefg);border:1px solid var(--choiceline);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.45;animation:pop .2s ease-out both}
+.choices button:nth-child(2){animation-delay:.05s}.choices button:nth-child(3){animation-delay:.1s}.choices button:nth-child(4){animation-delay:.15s}
+.choices button:active{background:var(--me);color:var(--mefg)}
+.choices .stampc{font-size:22px;line-height:1}
+.choices .hint{font-size:11px;color:var(--sub);padding:0 2px}
+.compose{display:flex;align-items:center;gap:8px;padding:8px 12px 10px}
+.compose .plus{background:none;border:0;padding:4px;color:var(--sub)}
+.compose svg{width:24px;height:24px;display:block}
+.compose input{flex:1;min-width:0;border:0;border-radius:999px;padding:10px 14px;font-size:16px;background:var(--chat);color:var(--barfg);background:color-mix(in srgb,var(--line) 70%,var(--bar))}
+.compose input:disabled{opacity:.5}
+.compose .send{background:none;border:0;padding:4px;color:var(--ok)}
+.compose .send:disabled{color:var(--sub);opacity:.5}
+
+/* ---------- incoming call ---------- */
+.call{z-index:5;background:linear-gradient(170deg,#3b1a33,#120c14 70%);color:var(--nightfg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 16px calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
+.call .big{width:110px;height:110px;font-size:44px;margin:0 auto 18px;animation:ring 1.2s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(255,95,162,.5)}70%{box-shadow:0 0 0 26px rgba(255,95,162,0)}}
+.call h2{margin:0;font-size:28px;font-weight:600}
+.call p{margin:6px 0 0;color:var(--nightsub);font-size:14px;font-variant-numeric:tabular-nums}
+.call .cap{min-height:3em;font-size:16px;color:var(--nightfg);line-height:1.6}
+.call .acts{display:flex;justify-content:space-around;width:100%;max-width:340px;gap:12px}
+.call .acts button{border:0;background:none;color:var(--nightfg);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+.call .acts .c{width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
+.call .acts .c svg{width:30px;height:30px}
+.c.no{background:var(--blood)}.c.yes{background:var(--ok)}.c.msg{background:rgba(255,255,255,.18)}
+
+/* ---------- ending ---------- */
+.end{z-index:6;background:rgba(18,12,20,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--nightfg);overflow-y:auto;padding:0 16px;animation:fadein .5s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.end-in{display:flex;flex-direction:column;gap:18px;padding-block:44px 36px}
+.rank{align-self:flex-start;font-size:12px;letter-spacing:.24em;font-weight:800;padding:4px 10px;border-radius:4px;background:var(--blood);color:#fff}
+.rank.NORMAL{background:#8a7a90}.rank.GOOD{background:var(--pink)}.rank.TRUE{background:linear-gradient(90deg,var(--pink),#ffd36b);color:#2a0716}
+.end h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,10vw,44px);line-height:1.15;margin:0;color:var(--pink);text-wrap:balance}
+.end h2.bad{color:var(--blood)}
+.end .desc{margin:0;font-size:15px;line-height:1.85}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.stats div{border-top:1px solid rgba(255,179,209,.25);padding-top:8px}
+.stats dt{font-size:10px;letter-spacing:.1em;color:var(--nightsub)}
+.stats dd{margin:2px 0 0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.tip{margin:0;font-size:13px;line-height:1.7;color:var(--pink2);border-left:2px solid var(--pink);padding-left:10px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btns .start{text-align:center}
+.btns .sub2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ghost{border:1px solid rgba(255,179,209,.35);background:transparent;color:var(--nightfg);border-radius:999px;padding:12px;font-size:14px;text-align:center;text-decoration:none}
+.ghost.event{border-color:var(--pink);color:var(--pink2);font-weight:700;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 季節版の共通部品 ---------- */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:0}
+.title > .title-in{position:relative;z-index:1}
+.chat .chatfx{z-index:3}
+a.start{display:block;text-align:center;text-decoration:none}
+.title-in a.ghost{display:block}
+.logo .sub{display:block;font-size:.42em;color:var(--pink2);margin-top:12px;letter-spacing:.12em}
+.period{margin:0;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;border:1px solid var(--pink);color:var(--pink2);border-radius:999px;padding:4px 12px}
+.closed-in{justify-content:center}
+.timer.zero .fill{background:var(--gold)}
+
+/* 聖夜編：深いワインレッドと常緑の夜に、雪が降り続ける */
+:root{
+  --night:#0d1412; --night2:#3a0f1c; --nightfg:#fff3f0; --nightsub:#c7b2b8;
+  --pink:#ff4d6d; --pink2:#ffc2cc; --blood:#ff3b5c; --gold:#ffd36b;
+}
+.title{background:radial-gradient(120% 70% at 50% 0%, #6b1427 0%, #2a0d16 40%, var(--night) 80%)}
+.logo{text-shadow:0 0 26px rgba(255,77,109,.5)}
+.howto li::before{content:"❄ ";color:var(--pink2)}
+.fx{background-image:
+  radial-gradient(2.5px 2.5px at 20px 30px, rgba(255,255,255,.95), transparent 70%),
+  radial-gradient(2px 2px at 120px 80px, rgba(255,255,255,.8), transparent 70%),
+  radial-gradient(3px 3px at 70px 150px, rgba(255,255,255,.9), transparent 70%),
+  radial-gradient(1.5px 1.5px at 160px 190px, rgba(255,255,255,.7), transparent 70%),
+  radial-gradient(2px 2px at 40px 230px, rgba(255,255,255,.85), transparent 70%),
+  radial-gradient(3px 3px at 210px 260px, rgba(255,255,255,.75), transparent 70%);
+  background-size:240px 280px;animation:snow 16s linear infinite;opacity:.8}
+.chatfx{opacity:.35;top:96px}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 280px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 公開期間外 -->
+  <section id="closed" class="screen title" hidden>
+    <div class="title-in closed-in">
+      <h1 class="logo"><small>クリスマス限定</small>既読無視は、<br>許さない。<span class="sub">聖夜編</span></h1>
+      <p class="lead" id="closedMsg"></p>
+      <a class="start" href="../">本編で遊ぶ</a>
+    </div>
+  </section>
+
+  <!-- TITLE -->
+  <section id="title" class="screen title">
+    <div class="fx" aria-hidden="true"></div>
+    <div class="title-in">
+      <div class="lock" aria-hidden="true">
+  <div class="lock-date">12月24日 木曜日</div>
+  <div class="lock-time">18:30</div>
+</div>
+<div class="notifs" aria-hidden="true">
+  <div class="notif"><div class="ic">み</div><div class="tx"><b>みゆ <span>18:30</span></b>今日なんの日か、覚えてるよね？</div></div>
+  <div class="notif"><div class="ic">み</div><div class="tx"><b>みゆ <span>19:05</span></b>プレゼント、ヒントだけちょうだい</div></div>
+  <div class="notif"><div class="ic">み</div><div class="tx"><b>みゆ <span>20:15</span></b>ひとりでイルミネーション見てきた</div></div>
+  <div class="notif missed"><div class="ic">☎</div><div class="tx"><b>みゆ <span>21:30</span></b>不在着信（4件）</div></div>
+  <div class="notif"><div class="ic">み</div><div class="tx"><b>みゆ <span>23:59</span></b>メリクリ、0時ちょうどに送ってね</div></div>
+</div>
+<h1 class="logo"><small>クリスマス限定 · メンヘラ彼女</small>既読無視は、<br>許さない。<span class="sub">聖夜編</span></h1>
+<p class="period">期間限定　12月25日 23:59まで</p>
+<p class="lead">クリスマスイブなのに、よりによってバイトを入れてしまった。みゆからの連絡を受け止めて、25日の朝を迎えよう。</p>
+<ul class="howto">
+  <li>返信は候補から選ぶか、自分で打って送る</li>
+  <li>返信が遅いと「追いLINE」が来て、不安がたまる。早すぎても疑われる</li>
+  <li>みゆの気分しだいで、同じ返事が逆効果になる。ステータスメッセージとアイコンの色に注意</li>
+  <li>0時ちょうどの「メリクリ」は、早すぎても遅すぎてもだめ</li>
+  <li>不安が100、または好感が0でバッドエンド。エンディングは本編とは別に全9種</li>
+</ul>
+      <div>
+        <p class="lbl">返信の制限時間</p>
+        <div class="seg" id="diff">
+          <button type="button" data-d="yuru" aria-pressed="false">ゆるめ<span>25秒</span></button>
+          <button type="button" data-d="normal" aria-pressed="true">ふつう<span>12秒</span></button>
+          <button type="button" data-d="oni" aria-pressed="false">鬼<span>6秒</span></button>
+        </div>
+      </div>
+      <button class="start" id="startBtn" type="button">トークを開く</button>
+      <a class="ghost" href="../">本編「既読無視は、許さない。」へ</a>
+      <div>
+        <p class="lbl" id="collLbl">回収したエンディング 0 / 9</p>
+        <div class="coll" id="collTitle"></div>
+      </div>
+      <p class="fine">※ 登場人物・出来事はすべてフィクションです。自由入力の文章はこの端末の中だけで判定し、どこにも送信しません。実在の人の名前は入力しないでください。音が鳴ります。</p>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat" class="screen chat" hidden>
+    <div class="fx chatfx" aria-hidden="true"></div>
+    <header class="hdr">
+      <button class="back" id="backBtn" type="button" aria-label="タイトルに戻る">‹</button>
+      <div class="ava m-amae" id="hdrAva">み</div>
+      <div class="nm">みゆ<span id="hdrSub">オンライン</span></div>
+      <div class="icons" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 005.9 5.9l1.5-2 4 1.5v3a2 2 0 01-2 2A16 16 0 014.5 5.5a2 2 0 012-2z" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </div>
+    </header>
+    <div class="meters">
+      <div class="meter love" id="mLove"><b>好感</b><div class="trk"><div class="fill"></div></div><span class="num">0</span></div>
+      <div class="meter anx" id="mAnx"><b>不安</b><div class="trk"><div class="fill"></div></div><span class="num">0</span></div>
+      <span class="clock" id="clock">--:--</span>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="dock">
+      <div class="timer" id="timer" hidden><span id="timerTx">既読から 12秒</span><div class="trk"><div class="fill" id="timerFill"></div></div></div>
+      <div class="choices" id="choices" hidden></div>
+      <form class="compose" id="compose" autocomplete="off">
+        <button class="plus" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input id="msgIn" type="text" placeholder="メッセージを入力" maxlength="120" disabled enterkeyhint="send">
+        <button class="send" id="sendBtn" type="submit" aria-label="送信" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 000-1.8L3.4 3.6a.9.9 0 00-1.3 1L4 11l9 1-9 1-1.9 6.4a.9.9 0 001.3 1z"/></svg></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CALL -->
+  <section id="call" class="screen call" hidden>
+    <div>
+      <div class="ava big">み</div>
+      <h2>みゆ</h2>
+      <p id="callSt">音声通話の着信…</p>
+    </div>
+    <div class="cap" id="callCap"></div>
+    <div class="acts" id="callActs">
+      <button type="button" data-a="decline"><span class="c no"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-3.2 0-6.2.9-8.6 2.6a1.6 1.6 0 00-.4 2.1l1.3 2a1.5 1.5 0 001.9.5l2.6-1.2a1.5 1.5 0 00.8-1.5l-.2-1.6a12 12 0 015.2 0l-.2 1.6a1.5 1.5 0 00.8 1.5l2.6 1.2a1.5 1.5 0 001.9-.5l1.3-2a1.6 1.6 0 00-.4-2.1A14.6 14.6 0 0012 9z"/></svg></span>拒否</button>
+      <button type="button" data-a="text"><span class="c msg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg></span>「あとでかける」</button>
+      <button type="button" data-a="answer"><span class="c yes"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 005.9 5.9l1.5-2 4 1.5v3a2 2 0 01-2 2A16 16 0 014.5 5.5a2 2 0 012-2z"/></svg></span>応答</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="screen end" hidden>
+    <div class="end-in">
+      <span class="rank" id="endRank">BAD END</span>
+      <h2 id="endTitle"></h2>
+      <p class="desc" id="endDesc"></p>
+      <dl class="stats">
+        <div><dt>好感</dt><dd id="sLove">0</dd></div>
+        <div><dt>不安</dt><dd id="sAnx">0</dd></div>
+        <div><dt>既読無視</dt><dd id="sIgn">0</dd></div>
+        <div><dt>返信</dt><dd id="sRep">0</dd></div>
+      </dl>
+      <p class="tip" id="endTip"></p>
+      <div>
+        <p class="lbl" id="collLbl2">回収したエンディング 0 / 9</p>
+        <div class="coll" id="collEnd"></div>
+      </div>
+      <div class="btns">
+        <button class="start" id="againBtn" type="button">もう一度あの夜へ</button>
+        <div class="sub2">
+          <a class="ghost" id="shareBtn" href="#" target="_blank" rel="noopener">Xでシェア</a>
+          <button class="ghost" id="titleBtn" type="button">タイトルへ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CFG = {
+  name:'みゆ', initial:'み', labelB:'不安', key:'kidoku-xmas-endings', shareTitle:'既読無視は、許さない。聖夜編',
+  from:'2026-12-01T00:00:00+09:00', until:'2026-12-26T00:00:00+09:00',
+  beforeMsg:'聖夜編は12月に遊べます。もう少しだけ待っててね。',
+  afterMsg:'聖夜編の公開は12月25日で終わりました。遊んでくれてありがとう。来年のクリスマスにも、みゆが待っているかもしれません。',
+  startLove:50, startAnx:35, slots:[1,2,3,4,6,7],
+  morningClock:'8:00', morningSys:'12月25日の朝になりました', day:'12月24日',
+  prelude:[['me','バイト行ってくるね','17:52'],['her','イブなのに…','17:53'],['her','終わったらすぐ連絡してね','17:53']],
+  tooFast:['返信はや','バイト中なのにスマホ見てたの？','誰と連絡してたの？'],
+};
+
+const NODES = [
+  { time:'18:30', msgs:['ねえ','今日なんの日か、覚えてるよね？'], choices:[
+    { t:'クリスマスイブ。みゆと過ごす最初のイブだね', tag:'sweet', love:8, anx:-10, r:['覚えててくれた…','バイト、早く終わらないかな'] },
+    { t:'バイトの日', tag:'cold', love:-15, anx:25, r:['……','それだけ？','みゆは朝からずっとそわそわしてたのに'] },
+    { t:'え、何かあったっけ？（笑）', tag:'cold', love:-10, anx:22, r:['は？','冗談でも言っていいことと悪いことあるよ'] },
+    { t:'バイト終わったら、すぐ連絡するね', tag:'action', love:6, anx:-8, r:['ほんと？','待ってる'] },
+  ]},
+  { time:'19:05', msgs:['プレゼント、何くれるの？','ヒントだけちょうだい'], choices:[
+    { t:'ひみつ。楽しみにしてて', tag:'sweet', love:5, anx:-6, r:['えー','…でも、楽しみ'] },
+    { t:'みゆが前に欲しいって言ってたもの', tag:'action', flag:'present', love:8, anx:-10, r:['え、覚えてるの？','どれだろ…','ちゃんと覚えててくれたなら、うれしい'] },
+    { t:'何がいい？今から買うよ', tag:'cold', love:-12, anx:18, r:['え、まだ買ってないの？','イブ当日に？'] },
+    { t:'プレゼントはおれ', tag:'sweet', love:4, anx:-2, r:['なにそれ（笑）','…ちょっとキュンとした'] },
+  ]},
+  { time:'19:40', msgs:['バイト先の女の子も、シフト入ってる？'], choices:[
+    { t:'入ってるけど、みんなみゆのこと知ってるよ', tag:'sweet', love:6, anx:-8, r:['え、話してるの？','…なんて話してるの'] },
+    { t:'みんな予定あるから、男しかいないよ', tag:'logic', love:0, anx:8, r:['ふーん','ほんとかな'] },
+    { t:'店長と2人だけ', flag:'lie', love:2, anx:-6, r:['そっか、よかった'] },
+    { t:'シフトまで言わなきゃだめ？', tag:'cold', love:-14, anx:24, r:['言えないんだ','やましいことあるんだね'] },
+  ]},
+  { time:'20:15', msgs:['ひとりでイルミネーション見てきた',{photo:'illumi'},'まわり、カップルばっかだった'], choices:[
+    { t:'ひとりで行かせてごめん。明日一緒に行こう', tag:'action', love:10, anx:-14, r:['…ほんと？','明日はふたりで見たい'] },
+    { t:'きれいだね', tag:'logic', love:2, anx:6, r:['イルミの感想じゃなくて','みゆ、ひとりだったんだよ'] },
+    { t:'みゆのほうがきれい', tag:'sweet', love:8, anx:-8, r:['…ばか','でも、うれしい'] },
+    { t:'なんでひとりで行ったの？', tag:'question', love:-6, anx:15, r:['誰のせいだと思ってるの'] },
+  ]},
+  { time:'20:50', msgs:['サンタさんにね','お願いしたの','なんだと思う？'], choices:[
+    { t:'ずっと一緒にいられますように、とか？', tag:'sweet', love:10, anx:-12, r:['なんでわかったの','…すき'] },
+    { t:'新しいスマホ？', tag:'cold', love:-8, anx:14, r:['物じゃないもん','みゆのこと、物欲の人だと思ってる？'] },
+    { t:'なになに？教えて', tag:'question', love:4, anx:-6, r:['ずっと一緒にいられますように、って','…重い？'] },
+    { t:'サンタはいないよ', tag:'logic', love:-15, anx:20, r:['知ってるよ','夢こわさないで'] },
+  ]},
+  { time:'21:30', kind:'call',
+    answer:{ love:8, anx:-18, dur:'4:12', cap:['…もしもし','ごめん、バイト中だよね','声聞いたら、がんばれる気がした'], r:['バイト、がんばってね','終わったら、すぐね'] },
+    answerIkari:{ love:-5, anx:10, dur:'48:12', cap:['……','なんで今日バイト入れたの？','ねえ','……もういい'], r:['バイト中にずっと黙ってるの、つらかった','店長に怒られた？','みゆのせいにしないでね'] },
+    text:{ t:'ごめん、いまバイト中。終わったらすぐかける', love:-2, anx:8, r:['…わかった','終わったら、1秒でかけてね'] },
+    decline:{ love:-12, anx:28, r:['バイト中でも出られるでしょ','トイレ行くふりとか','みゆより店長が大事なんだ'] },
+  },
+  { time:'22:20', msgs:['バイト終わった？','ケーキ買っといた。明日一緒に食べよ','…でも今日、会えないのさみしい'], choices:[
+    { t:'明日は一日中いっしょにいよう', tag:'action', love:10, anx:-12, r:['一日中？','…約束だよ'] },
+    { t:'今から少しだけ会いに行こうか？', tag:'action', flag:'run', love:12, anx:-14, r:['え、いいの？','…でも終電ないでしょ','うそ。気持ちだけでうれしい'] },
+    { t:'しかたないじゃん、バイトなんだし', tag:'logic', love:-12, anx:18, r:['しかたない、で済ませるんだ'] },
+    { t:'明日会えるし大丈夫でしょ', tag:'cold', love:-8, anx:14, r:['大丈夫って誰が決めたの'] },
+  ]},
+  { time:'23:10', msgs:['ねえ','去年のクリスマスは、誰と過ごしたの？'],
+    pre:[ { flag:'lie', anx:15, msgs:['てかさ','さっきお店のインスタ見たら','女の子写ってたけど',{s:'🙂'}] } ],
+    choices:[
+    { t:'覚えてない。今年が一番大事', tag:'sweet', love:6, anx:-8, r:['覚えてないは、ずるい','…でも今年が一番なら、いい'] },
+    { t:'ひとりでチキン食べてた', tag:'logic', love:4, anx:-6, r:['…ほんと？','ちょっとかわいそう（笑）'] },
+    { t:'元カノと過ごしてたけど、もう関係ないよ', love:-10, anx:25, r:['元カノと…','どこ行ったの？','イルミ？','みゆが今日、ひとりで見たやつ？'] },
+    { t:'それ聞いてどうするの？', tag:'cold', love:-12, anx:20, r:['どうもしないけど','言えないんだ'] },
+  ]},
+  { time:'23:59', msgs:['もうすぐ0時だね','メリクリって、0時ちょうどに送って','いちばんに'],
+    timing:{ zero:'0:00', sys:'12月25日 メリークリスマス', lead:10, window:3,
+      early:{ love:-6, anx:10, r:['フライング…','0時ちょうどって言ったのに'] },
+      ontime:{ love:8, anx:-10, r:['ぴったり！','…いちばんに届いた'] },
+      late:{ love:-8, anx:14, r:['遅い','もう0時すぎてるんだけど','ほかの子に先に送ってたの？'] } },
+    choices:[
+    { t:'メリークリスマス🎄 大好きだよ', tag:'sweet', love:6, anx:-6, r:['みゆも'] },
+    { t:'メリクリ！', tag:'cold', love:0, anx:4, r:['…短い'] },
+    { t:'メリークリスマス。来年も再来年も、一緒にいよう', tag:'sweet', love:10, anx:-10, r:['…プロポーズ？','ちがうのは分かってるけど、うれしい'] },
+    { stamp:'🎄', tag:'cold', love:-2, anx:8, r:['スタンプ…'] },
+  ]},
+  { time:'1:20', msgs:['ねむれない','今日、何時に会える？'],
+    pre:[
+      { flag:'present', anx:10, msgs:['ねえ','前に欲しいって言ってたものって','何のこと？','みゆ、3つくらい言ったけど'] },
+      { flag:'run', anx:12, msgs:['てかさ','さっき会いに来るって言ったよね','ほんとに来るかと思って、ずっと玄関で待ってた'] },
+    ],
+    choices:[
+    { t:'朝から迎えに行くよ。一日中いっしょ', tag:'action', love:12, anx:-15, r:['うれしい','いちばんかわいい服で待ってるね'] },
+    { t:'昼すぎかな、ちょっと寝たい', tag:'logic', love:-4, anx:10, r:['…お昼','みゆ、朝から準備してるのに'] },
+    { t:'実はプレゼント、まだ買ってないんだよね', end:'nopresent' },
+    { t:'ごめん、今日もバイト入っちゃった', end:'shift' },
+  ]},
+];
+
+const EVENTS = [
+  { id:'nandemo', msgs:['……',{sys:'みゆ がメッセージの送信を取り消しました'},'やっぱなんでもない'], choices:[
+    { t:'わかった', tag:'cold', love:-15, anx:28, r:['わかったって何','なんでもないわけないじゃん','イブなのに追いかけてもくれないんだ'] },
+    { t:'なんでもなくないでしょ。どうしたの？', tag:'question', love:8, anx:-14, r:['…ほんとはね','イブにひとりなのが、さみしかっただけ'] },
+    { t:'言いたくなったら言ってね', tag:'logic', love:-4, anx:12, r:['言いたくなるまで待つんだ','優しいふりだよね、それ'] },
+    { t:'取り消したの見えてたよ', tag:'cold', love:-6, anx:20, r:['は？','見えてたなら聞いてよ'] },
+  ]},
+  { id:'okottenai', msgs:['べつに','怒ってないけど'], choices:[
+    { t:'よかった！', tag:'cold', love:-18, anx:30, r:['……','よかったって何？','イブにそれ言う？'] },
+    { t:'ごめん、怒ってるよね。何がいやだった？', tag:'apology', love:8, anx:-14, r:['…わかってくれるならいい','イブにバイト入れたこと、まだ許してないけど'] },
+    { t:'絶対怒ってるじゃん', tag:'logic', love:-10, anx:18, r:['怒ってないって言ってるじゃん','決めつけないで'] },
+    { t:'ぎゅーってしたい', tag:'sweet', love:4, anx:-4, r:['…ずるい','明日、絶対してね'] },
+  ]},
+  { id:'cake', msgs:['ケーキのいちご','先にひとつ食べちゃった','怒る？'], choices:[
+    { t:'怒らないよ。かわいい', tag:'sweet', love:8, anx:-8, r:['よかった','…明日、残りのいちごあげるね'] },
+    { t:'おれの分は？', tag:'logic', love:-6, anx:12, r:['いちごくらいで…','器ちっちゃ'] },
+    { t:'いいよ、全部食べな', tag:'action', love:6, anx:-10, r:['え、やさしい','…でも一緒に食べたいから、がまんする'] },
+    { t:'えー、ひどい', tag:'cold', love:-8, anx:16, r:['冗談なのに','本気で責めないでよ'] },
+  ]},
+  { id:'insta', msgs:['インスタ見てたら','みんな彼氏とディナーしてる','…いいな'], choices:[
+    { t:'明日、ちょっといいお店行こう', tag:'action', love:10, anx:-12, r:['ほんと？','予約できるの？','…うれしい'] },
+    { t:'来年はちゃんと予約するね', tag:'action', love:4, anx:-6, r:['来年かあ','…約束ね'] },
+    { t:'インスタなんて盛ってるだけだよ', tag:'logic', love:-8, anx:14, r:['そういうことじゃない'] },
+    { t:'うちはうちでしょ', tag:'cold', love:-12, anx:18, r:['……','冷たい'] },
+  ]},
+  { id:'quiz', msgs:['ねえ、クイズ','みゆがいま一番ほしいの','ネックレスと時計、どっちだと思う？'],
+    pick:{ A:'ネックレス|ねっくれす|[AＡaａ]', B:'時計|とけい|[BＢbｂ]', right:['正解！','さすが','…わかってくれてる'],
+      wrong:{ A:['ネックレス？','この前、時計ほしいって言ったじゃん','聞いてなかったんだ'], B:['時計？','ネックレスってずっと言ってたのに','誰と間違えてるの？'] } },
+    choices:[
+    { t:'ネックレス', pick:'A' },
+    { t:'時計', pick:'B' },
+    { t:'どっちもあげたい', tag:'cold', love:-10, anx:15, r:['クイズだってば','ごまかさないで'] },
+    { t:'みゆがほしいほう', tag:'logic', love:-12, anx:16, r:['クイズの意味、わかってる？'] },
+  ]},
+];
+
+const MOODS = {
+  amae:  { status:'🎀 サンタ待ち', mod:{ sweet:{love:4,anx:-4}, logic:{love:-6,anx:10,line:['そういうのいいから','イブなんだから甘やかして']}, apology:{anx:6,line:['なんで謝るの？','みゆ、怒ってないけど']} } },
+  yami:  { status:'🌙 ひとりのイブ', mod:{ sweet:{love:-4,anx:18,line:['…どうせ口だけでしょ','イブに一緒にいないくせに']}, question:{anx:-8}, logic:{anx:12,line:['正しいこと言われるの、しんどい']}, action:{anx:-4} } },
+  ikari: { status:'。', mod:{ apology:{anx:-8}, sweet:{love:-5,anx:18,line:['ごまかさないで']}, question:{anx:12,line:['わかんないの？','自分で考えて']}, cold:{anx:8} } },
+};
+
+const CHASE = [
+  [['ねえ'],['既読ついてるよね？'],['バイト中でも返せるでしょ']],
+  [['なんで無視するの'],[{s:'😢'}],[{sys:'みゆ がメッセージの送信を取り消しました'}]],
+  [[{miss:1},'出てよ'],[{miss:1}],['ねえねえねえねえ'],['イブだよ？']],
+  [['もういい'],[{miss:1},{miss:1}],['返信くるまで寝ないから'],[{sys:'みゆ がメッセージの送信を取り消しました'},{sys:'みゆ がメッセージの送信を取り消しました'}]],
+];
+
+const FREE = {
+  sweet:   { tag:'sweet',    love:9,  anx:-10, r:[['…ほんと？','えへへ、うれしい'],['もっと言って',{s:'🥺'}],['じゃあ信じる']] },
+  question:{ tag:'question', love:8,  anx:-14, r:[['…気づいてくれたんだ','ちょっとさみしくなっただけ'],['ありがと','話きいてくれるの、うれしい']] },
+  apology: { tag:'apology',  love:3,  anx:-8,  r:[['謝ってほしいわけじゃないんだけど…','でも、いいよ'],['…次はないからね']] },
+  neutral: { tag:'logic',    love:-2, anx:8,   r:[['ふーん'],['そっか','…なんかそれだけ？'],['話そらさないで']] },
+  cold:    { tag:'cold',     love:-8, anx:18,  r:[['え、それだけ？','イブなのに冷たくない？'],['みゆのこと、どうでもいいんだ']] },
+  bad:     { tag:'cold',     love:-25,anx:28,  r:[['は？','イブにそれ言う？'],['…もういい','ひどい']] },
+  copy:['さっきと同じこと言ってる','コピペ？'],
+  again:['それ、さっきも聞いた','言えばいいと思ってるでしょ'],
+  long:'長文うれしい…',
+};
+
+const ENDINGS = {
+  onicall:{ rank:'BAD', title:'聖夜の鬼電END', seq:[{miss:1},{miss:1},{miss:1},{sys:'不在着信 99+件'},'でて','イブだよ','でてよ'],
+    desc:'イブの夜、スマホは鳴りっぱなしだった。鈴の音より、着信音を多く聞いた夜になった。', tip:'返信は速さが命。迷ったら一言でも返すと、追いLINEは止まる。' },
+  stalker:{ rank:'BAD', title:'サンタは家の前END', seq:['今ね','サンタさんの格好して','家の前にいるの',{sys:'ピンポーン'}],
+    desc:'不安が限界を超えた。プレゼントを待つのをやめて、みゆのほうから届けに来た。', tip:'同じ返事でも、みゆの気分しだいで逆効果になる。ステータスメッセージとアイコンの色を見よう。' },
+  block:{ rank:'BAD', title:'ぼっちクリスマスEND', seq:['もういい','メリークリスマス。さよなら',{sys:'このトークにはメッセージを送信できません'}],
+    desc:'好感がゼロになった。イブにひとりになったのは、みゆではなくあなただった。', tip:'素っ気ない返事や暴言は、少しずつ好感を削る。' },
+  nopresent:{ rank:'BAD', title:'プレゼント買ってないEND', seq:['え？','……','サンタさんより、ひどい',{sys:'みゆ がステータスメッセージを「期待しないことにした」に変更しました'}],
+    desc:'深夜1時に打ち明けることではなかった。', tip:'正直なのは大事。でも、言うタイミングはもっと大事。' },
+  shift:{ rank:'BAD', title:'25日もバイトEND', seq:['は？','クリスマス当日に？','店長に電話するね',{sys:'みゆ が 店長 に電話をかけています…'}],
+    desc:'翌日のシフトは、みゆの交渉で消えた。たぶん、バイト先の居場所も消えた。', tip:'最後の「何時に会える？」は、この夜の答え合わせ。' },
+  watch:{ rank:'NORMAL', title:'GPSがプレゼントEND', seq:['メリークリスマス','みゆからのプレゼント、スマホ見て',{sys:'みゆ から位置情報共有のリクエストが届きました'},'これで、ずっとつながってられるね'],
+    desc:'朝は来た。みゆからのプレゼントは、あなたの居場所が24時間わかるアプリだった。', tip:'朝までもったが、不安が高いまま。不安は時間がたつだけでも上がっていく。' },
+  normal:{ rank:'NORMAL', title:'なんとかメリクリEND', seq:['おはよ','昨日はちょっとごめんね','今日はちゃんと、ずっと一緒にいてね'],
+    desc:'寝不足のままクリスマスの朝が来た。今日のデートで、挽回できるかもしれない。', tip:'甘えたい時は甘い言葉、病んでる時は気持ちを聞く、怒ってる時は謝る。' },
+  good:{ rank:'GOOD', title:'聖夜の仲直りEND', seq:['おはよう','昨日はありがと','ケーキ、半分こしようね',{s:'🎂'}],
+    desc:'みゆは落ち着いて眠れたらしい。今日は、いちごのないケーキを半分こする。', tip:'好感90以上・不安20以下で、もうひとつ先のエンディングへ。' },
+  true:{ rank:'TRUE', title:'ホワイトクリスマスEND', seq:['起きて','外、見て',{photo:'snow'},'雪、降ってるよ','サンタさん、お願いかなえてくれたね',{s:'❄️'}],
+    desc:'バイトの夜を、最後まで投げ出さなかった。窓の外は、一面の白だった。', tip:'全エンディング回収を目指してみよう。' },
+};
+const END_ORDER = ['onicall','stalker','block','nopresent','shift','watch','normal','good','true'];
+
+const DIFF = { yuru:{sec:25, chase:10, creep:2}, normal:{sec:12, chase:14, creep:4}, oni:{sec:6, chase:18, creep:6} };
+
+const PHOTOS = {
+  illumi:`<svg viewBox="0 0 170 210"><rect width="170" height="210" fill="#0f1a33"/><g fill="#fff" opacity=".7"><circle cx="20" cy="20" r="1.5"/><circle cx="150" cy="35" r="1.2"/><circle cx="60" cy="12" r="1"/><circle cx="120" cy="60" r="1"/></g><path d="M85 28l40 120H45z" fill="#14532d"/><path d="M85 28l30 90H55z" fill="#166534"/><path d="M85 22l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="#ffd36b"/><g><circle cx="72" cy="70" r="3" fill="#ff4d6d"/><circle cx="96" cy="80" r="3" fill="#ffd36b"/><circle cx="66" cy="104" r="3" fill="#7dd3fc"/><circle cx="104" cy="110" r="3" fill="#ff4d6d"/><circle cx="84" cy="96" r="3" fill="#fff"/><circle cx="58" cy="134" r="3" fill="#ffd36b"/><circle cx="112" cy="136" r="3" fill="#7dd3fc"/><circle cx="86" cy="128" r="3" fill="#ff4d6d"/></g><rect x="78" y="148" width="14" height="14" fill="#5b3a1e"/><rect y="168" width="170" height="42" fill="#1c2540"/><g fill="#0a0f1f"><circle cx="22" cy="170" r="7"/><rect x="15" y="176" width="14" height="22" rx="5"/><circle cx="36" cy="172" r="6"/><rect x="30" y="177" width="12" height="20" rx="5"/><circle cx="130" cy="170" r="7"/><rect x="123" y="176" width="14" height="22" rx="5"/><circle cx="144" cy="172" r="6"/><rect x="138" y="177" width="12" height="20" rx="5"/></g><text x="10" y="206" font-size="11" fill="#fff" font-family="sans-serif">ひとりイルミ ✨</text></svg>`,
+  snow:`<svg viewBox="0 0 170 150"><rect width="170" height="150" fill="#cfd9ea"/><rect y="90" width="170" height="60" fill="#f4f7fb"/><g fill="#8a99b3"><rect x="10" y="62" width="40" height="36"/><rect x="62" y="50" width="46" height="48"/><rect x="120" y="66" width="40" height="32"/></g><g fill="#fff"><path d="M6 64l24-16 24 16z"/><path d="M58 52l27-18 27 18z"/><path d="M116 68l24-16 24 16z"/></g><g fill="#fff"><circle cx="20" cy="20" r="2.5"/><circle cx="50" cy="40" r="2"/><circle cx="90" cy="14" r="3"/><circle cx="130" cy="30" r="2.5"/><circle cx="155" cy="10" r="2"/><circle cx="70" cy="80" r="2"/><circle cx="140" cy="100" r="2.5"/><circle cx="30" cy="110" r="2"/><circle cx="110" cy="120" r="3"/></g><rect x="0" y="0" width="170" height="150" fill="none" stroke="#5b4636" stroke-width="10"/><path d="M85 0v150M0 75h170" stroke="#5b4636" stroke-width="5"/></svg>`,
+};
+(() => {
+// 季節版の共通エンジン。CFG / NODES / EVENTS / MOODS / CHASE / FREE / ENDINGS / END_ORDER / DIFF / PHOTOS は各版のデータで定義する
+const $ = s => document.querySelector(s);
+
+/* ================= 公開期間 ================= */
+const now = Date.now(), from = Date.parse(CFG.from), until = Date.parse(CFG.until);
+const preview = location.hash === '#preview';
+if(!preview && (now < from || now >= until)){
+  $('#closedMsg').textContent = now < from ? CFG.beforeMsg : CFG.afterMsg;
+  $('#closed').hidden = false;
+  $('#title').hidden = true;
+  return;
+}
+
+let diffKey = 'normal';
+let S = null;
+let tick = null;
+let audio = null;
+const skips = new Set();
+
+const log = $('#log'), choicesEl = $('#choices'), msgIn = $('#msgIn'), sendBtn = $('#sendBtn');
+
+let memEnds = [];
+function loadEnds(){ try{ return JSON.parse(localStorage.getItem(CFG.key) || '[]'); }catch(e){ return memEnds; } }
+function saveEnds(v){ memEnds = v; try{ localStorage.setItem(CFG.key, JSON.stringify(v)); }catch(e){} }
+let gotEnds = loadEnds();
+
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function sleep(ms){
+  return new Promise(res => {
+    const f = () => { clearTimeout(id); skips.delete(f); res(); };
+    const id = setTimeout(f, ms);
+    skips.add(f);
+  });
+}
+log.addEventListener('click', () => [...skips].forEach(f => f()));
+try{ new ResizeObserver(() => { log.scrollTop = log.scrollHeight; }).observe(log); }catch(e){}
+
+function blip(type){
+  if(!audio) return;
+  try{
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sine';
+    if(type === 'ring'){ o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(660,t+.18); }
+    else if(type === 'bell'){ o.frequency.setValueAtTime(1568,t); o.frequency.setValueAtTime(2093,t+.12); }
+    else { o.frequency.setValueAtTime(1180,t); o.frequency.exponentialRampToValueAtTime(760,t+.12); }
+    const len = type === 'ring' ? .4 : type === 'bell' ? .6 : .18;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.12,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+len+.05);
+  }catch(e){}
+}
+function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+
+/* ================= 描画 ================= */
+function scrollEnd(){ log.scrollTop = log.scrollHeight; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function lastRow(){ const c = log.lastElementChild; return c && c.classList.contains('row') ? c : null; }
+
+function addSys(text){
+  const d = document.createElement('div'); d.className = 'sys'; d.textContent = text;
+  log.appendChild(d); scrollEnd(); return d;
+}
+
+function bubbleHTML(item){
+  if(typeof item === 'string') return `<div class="bub">${esc(item)}</div>`;
+  if(item.s) return `<div class="stamp">${item.s}</div>`;
+  if(item.photo) return `<div class="photo">${PHOTOS[item.photo]}</div>`;
+  if(item.miss) return `<div class="bub miss"><span class="ci">☎</span><span>不在着信<small>タップしてかけ直す</small></span></div>`;
+  if(item.call) return `<div class="bub callb"><span class="ci">☎</span><span>音声通話<small>通話時間 ${esc(item.call)}</small></span></div>`;
+  if(item.typing) return `<div class="bub typing"><i></i><i></i><i></i></div>`;
+  return '';
+}
+
+function addRow(who, item){
+  const prev = lastRow();
+  const row = document.createElement('div');
+  row.className = 'row ' + who + (prev && prev.classList.contains(who) && who === 'her' ? ' cont' : '');
+  const meta = item.typing ? '' : `<div class="meta">${who === 'me' ? '<span class="rd" hidden>既読</span>' : ''}<span>${S.clock}</span></div>`;
+  row.innerHTML = (who === 'her' ? `<div class="ava m-${S.mood}">${CFG.initial}</div>` : '') +
+    `<div class="col">${who === 'her' ? `<span class="who">${CFG.name}</span>` : ''}${bubbleHTML(item)}</div>` + meta;
+  log.appendChild(row); scrollEnd();
+  return row;
+}
+
+function setStatus(){ $('#hdrSub').textContent = MOODS[S.mood].status; }
+
+async function her(items, g){
+  for(const it of items){
+    if(g !== S.gen) return false;
+    if(it.sys){ await sleep(450); if(g !== S.gen) return false; addSys(it.sys); blip(); continue; }
+    $('#hdrSub').textContent = '入力中…';
+    const ty = addRow('her', {typing:1});
+    const len = typeof it === 'string' ? it.length : 6;
+    await sleep(Math.min(1600, 380 + len * 50));
+    ty.remove();
+    setStatus();
+    if(g !== S.gen) return false;
+    addRow('her', it); blip();
+    if(it.miss) buzz([120,80,120]);
+    await sleep(200);
+  }
+  return g === S.gen;
+}
+
+function me(item){
+  const row = addRow('me', item);
+  setTimeout(() => { const r = row.querySelector('.rd'); if(r) r.hidden = false; }, 250);
+}
+
+function setClock(t){ S.clock = t; $('#clock').textContent = t; }
+function addMin(t, m){
+  let [h, mm] = t.split(':').map(Number); mm += m; h += Math.floor(mm / 60); mm %= 60; h %= 24;
+  return h + ':' + String(mm).padStart(2, '0');
+}
+const hourOf = t => Number(t.split(':')[0]);
+
+function setMood(m){
+  S.mood = m;
+  setStatus();
+  $('#hdrAva').className = 'ava m-' + m;
+}
+function rollMood(){
+  const w = S.anx < 40 ? [55,25,20] : S.anx < 70 ? [30,35,35] : [10,40,50];
+  let x = Math.random() * 100;
+  const keys = ['amae','yami','ikari'];
+  for(let i = 0; i < 3; i++){ if((x -= w[i]) < 0) return keys[i]; }
+  return 'ikari';
+}
+
+function renderMeters(){
+  const l = $('#mLove'), a = $('#mAnx');
+  l.querySelector('.fill').style.width = S.love + '%'; l.querySelector('.num').textContent = S.love;
+  a.querySelector('.fill').style.width = S.anx + '%'; a.querySelector('.num').textContent = S.anx;
+  a.classList.toggle('hot', S.anx >= 70);
+  $('#chat').classList.toggle('danger', S.anx >= 70);
+}
+function showDelta(el, d, goodIfUp){
+  if(!d) return;
+  const s = document.createElement('span'); s.className = 'dl';
+  s.textContent = (d > 0 ? '+' : '') + d;
+  s.style.color = (d > 0) === goodIfUp ? 'var(--ok)' : 'var(--anx)';
+  el.appendChild(s); setTimeout(() => s.remove(), 1300);
+}
+function apply(love, anx){
+  const cl = v => Math.max(0, Math.min(100, v));
+  const nl = cl(S.love + (love || 0)), na = cl(S.anx + (anx || 0));
+  showDelta($('#mLove'), nl - S.love, true);
+  showDelta($('#mAnx'), na - S.anx, false);
+  S.love = nl; S.anx = na; renderMeters();
+}
+function deadCheck(cause){
+  if(S.anx >= 100){ ending(cause === 'chase' ? 'onicall' : 'stalker'); return true; }
+  if(S.love <= 0){ ending('block'); return true; }
+  return false;
+}
+
+/* ================= 入力 ================= */
+function setInput(on){
+  msgIn.disabled = !on; sendBtn.disabled = !on;
+  if(!on) msgIn.value = '';
+}
+
+function showChoices(n, g){
+  choicesEl.innerHTML = '';
+  shuffle(n.choices).forEach(c => {
+    const b = document.createElement('button'); b.type = 'button';
+    if(c.stamp){ b.innerHTML = `<span class="stampc">${c.stamp}</span> <span class="hint">スタンプを送る</span>`; }
+    else b.textContent = c.t;
+    b.addEventListener('click', () => choose(c, g));
+    choicesEl.appendChild(b);
+  });
+  choicesEl.hidden = false; choicesEl.scrollTop = 0;
+  S.shownAt = Date.now();
+  setInput(true);
+}
+function hideChoices(){ choicesEl.hidden = true; choicesEl.innerHTML = ''; setInput(false); }
+
+function classify(raw){
+  const t = raw.replace(/\s/g, '');
+  if(/別れ|わかれよ|うざ|ウザ|めんどくさ|めんどい|面倒|重い|おもい|しつこ|黙れ|だまれ|知らん|しらん|きも|キモ|無理|むり|勝手にし|どうでもい|うるさ|ほっといて|放っといて|元カノ|浮気|ババア|ばばあ|おばさん|^は[？?]|^はぁ/.test(t)) return 'bad';
+  if(/ごめん|ゴメン|すまん|すみません|申し訳|悪かった|わるかった/.test(t)) return 'apology';
+  if(/どうしたの|どした|何かあった|なにかあった|なんかあった|話きく|話聞く|聞くよ|きくよ|寂し|さみし|不安|ひとりにしない|一人にしない|何がいや|なにがいや/.test(t)) return 'question';
+  if(/好き|すき|愛して|あいして|大事|大切|かわい|可愛|きれい|綺麗|会いたい|あいたい|一番|いちばん|ずっと|一緒|いっしょ|ぎゅ|大丈夫|安心|信じて|メリクリ|メリークリスマス|あけおめ|おめでとう|❤|♡|💕|💗|🥰|😘/.test(t)) return 'sweet';
+  if(t.length <= 3 || /^(うん|おけ|ok|OK|りょ|へー|ふーん|そう|そっか|はい|w+|草)$/i.test(t)) return 'cold';
+  return 'neutral';
+}
+
+$('#compose').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = msgIn.value.trim();
+  if(!text || msgIn.disabled || !S || S.over) return;
+  const n = S.plan[S.idx];
+  const same = n && n.choices && n.choices.find(c => c.t === text);
+  if(same) return choose(same, S.gen);
+  // 二択イベントは、どちらかの言葉が入っていれば選んだことにする
+  if(n && n.pick){
+    const p = new RegExp(n.pick.A).test(text) ? 'A' : new RegExp(n.pick.B).test(text) ? 'B' : null;
+    if(p) return choose({ t:text, pick:p }, S.gen);
+  }
+  let cat = classify(text);
+  const f = FREE[cat];
+  let love = f.love, anx = f.anx, r = rnd(f.r).slice();
+  if(S.lastFree === text){ love = -10; anx = 20; r = FREE.copy.slice(); cat = 'copy'; }
+  else if(S.lastCat === cat && cat === 'sweet'){ love = 2; anx = 4; r = FREE.again.slice(); }
+  else if(text.length >= 40 && cat !== 'bad' && cat !== 'cold'){ anx -= 6; r.unshift(FREE.long); }
+  S.lastFree = text; S.lastCat = cat;
+  S.free++;
+  choose({ t:text, tag:f.tag, love, anx, r, free:true }, S.gen);
+});
+
+async function choose(c, g){
+  if(g !== S.gen || S.over) return;
+  const n = S.plan[S.idx];
+  const tm = n && n.timing;
+  const dt = tm ? Date.now() - S.zeroAt : 0;
+  const g2 = ++S.gen;
+  const tooFast = !tm && Date.now() - S.shownAt < 2000;
+  stopTimer(); hideChoices();
+  me(c.stamp ? {s:c.stamp} : c.t);
+  S.replies++;
+  if(c.flag) S.flags[c.flag] = true;
+  await sleep(700);
+  if(c.end) return ending(c.end);
+
+  let love = c.love || 0, anx = c.anx || 0, r = (c.r || []).slice();
+
+  // 二択イベント：正解は彼女の中で最初から決まっている
+  if(c.pick){
+    if(c.pick === S.pickAns){ love = 8; anx = -10; r = n.pick.right.slice(); }
+    else { love = -12; anx = 18; r = n.pick.wrong[c.pick].slice(); }
+  }
+
+  // 気分による補正
+  const m = c.tag && MOODS[S.mood].mod[c.tag];
+  if(m){
+    love += m.love || 0; anx += m.anx || 0;
+    if(m.line) r = m.line.slice();
+  }
+
+  // 0時ちょうどの勝負
+  if(tm){
+    const res = dt < 0 ? tm.early : dt <= tm.window * 1000 ? tm.ontime : tm.late;
+    love += res.love; anx += res.anx;
+    r = res.r.concat(r);
+    S.timing = dt < 0 ? 'early' : dt <= tm.window * 1000 ? 'ontime' : 'late';
+  }
+
+  // 早すぎる返信も疑われる
+  if(tooFast && S.fastWarn < 2){
+    S.fastWarn++; anx += 8;
+    r.unshift(...CFG.tooFast);
+  }
+
+  apply(love, anx);
+  await her(r, g2);
+  if(g2 !== S.gen) return;
+  if(tm && !S.zeroPassed) passZero(tm);
+  if(deadCheck('reply')) return;
+  await sleep(500);
+  runNode(S.idx + 1);
+}
+
+/* ================= タイマーと追いLINE ================= */
+function startTimer(g){
+  const sec = DIFF[diffKey].sec;
+  const until = Date.now() + sec * 1000;
+  const tmEl = $('#timer');
+  const upd = () => {
+    if(g !== S.gen || S.over){ stopTimer(); return; }
+    const left = Math.max(0, until - Date.now());
+    $('#timerTx').textContent = `既読から ${Math.ceil(left / 1000)}秒`;
+    $('#timerFill').style.width = (left / (sec * 1000) * 100) + '%';
+    tmEl.classList.toggle('warn', left < Math.min(5000, sec * 400));
+    if(left <= 0){ stopTimer(); chase(g); }
+  };
+  stopTimer(); tmEl.hidden = false; upd();
+  tick = setInterval(upd, 200);
+}
+function stopTimer(){ clearInterval(tick); tick = null; $('#timer').hidden = true; $('#timer').classList.remove('zero'); }
+
+function passZero(tm){
+  S.zeroPassed = true;
+  setClock(tm.zero);
+  addSys(tm.sys);
+  blip('bell');
+  buzz([60,40,60,40,200]);
+}
+
+// 0時ちょうどに送る場面：カウントダウン → 0時 → 受付時間 → それでも返さないと追いLINE
+function startTiming(g, tm){
+  const sec = DIFF[diffKey].sec;
+  S.zeroAt = Date.now() + tm.lead * 1000;
+  S.zeroPassed = false;
+  const tmEl = $('#timer');
+  stopTimer(); tmEl.hidden = false; tmEl.classList.add('zero');
+  const upd = () => {
+    if(g !== S.gen || S.over){ stopTimer(); return; }
+    const d = S.zeroAt - Date.now();
+    if(d > 0){
+      $('#timerTx').textContent = `${tm.zero}まで あと ${Math.ceil(d / 1000)}秒`;
+      $('#timerFill').style.width = (d / (tm.lead * 1000) * 100) + '%';
+      tmEl.classList.toggle('warn', d < 3000);
+      return;
+    }
+    if(!S.zeroPassed) passZero(tm);
+    const over = -d;
+    $('#timerTx').textContent = over <= tm.window * 1000 ? `${tm.zero}！ いま送って` : `${tm.zero}を ${Math.floor(over / 1000)}秒すぎた`;
+    $('#timerFill').style.width = '100%';
+    tmEl.classList.add('warn');
+    if(over >= (tm.window + sec) * 1000){ stopTimer(); chase(g); }
+  };
+  upd();
+  tick = setInterval(upd, 100);
+}
+
+async function chase(g){
+  if(g !== S.gen || S.over) return;
+  S.ignored++; S.timeouts++;
+  const lvl = Math.min(S.timeouts - 1, CHASE.length - 1);
+  const items = rnd(CHASE[lvl]);
+  buzz(200);
+  if(S.mood !== 'ikari') setMood('ikari');
+  apply(-4, DIFF[diffKey].chase);
+  const ok = await her(items, g);
+  if(!ok) return;
+  if(deadCheck('chase')) return;
+  startTimer(g);
+}
+
+/* ================= 電話 ================= */
+function runCall(n, g){
+  const ov = $('#call'); ov.hidden = false;
+  $('#callSt').textContent = '音声通話の着信…'; $('#callCap').textContent = '';
+  $('#callActs').hidden = false;
+  setInput(false);
+  const ringT = setInterval(() => { blip('ring'); buzz([300,200,300]); }, 1400);
+  blip('ring');
+  const limit = setTimeout(() => pick('timeout'), Math.max(5, DIFF[diffKey].sec - 2) * 1000);
+  const btns = [...ov.querySelectorAll('[data-a]')];
+  const handlers = btns.map(b => { const h = () => pick(b.dataset.a); b.addEventListener('click', h); return [b, h]; });
+
+  async function pick(a){
+    clearInterval(ringT); clearTimeout(limit);
+    handlers.forEach(([b, h]) => b.removeEventListener('click', h));
+    if(g !== S.gen || S.over){ ov.hidden = true; return; }
+    const g2 = ++S.gen;
+    if(a === 'answer'){
+      const c = S.mood === 'ikari' ? n.answerIkari : n.answer;
+      $('#callActs').hidden = true; $('#callSt').textContent = '通話中 00:00';
+      let s = 0; const ct = setInterval(() => { s += S.mood === 'ikari' ? 211 : 37; $('#callSt').textContent = '通話中 ' + String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }, 120);
+      for(const line of c.cap){ $('#callCap').textContent = '「' + line + '」'; await sleep(1400); }
+      clearInterval(ct); ov.hidden = true;
+      if(S.over) return;
+      addRow('her', {call:c.dur}); S.replies++;
+      apply(c.love, c.anx);
+      await her(c.r, g2);
+    } else if(a === 'text'){
+      ov.hidden = true;
+      const c = n.text; addRow('her', {miss:1}); me(c.t); S.replies++;
+      await sleep(600); apply(c.love, c.anx);
+      await her(c.r, g2);
+    } else {
+      ov.hidden = true;
+      const c = n.decline; addRow('her', {miss:1});
+      if(a === 'timeout') S.ignored++;
+      setMood('ikari');
+      await sleep(400); apply(c.love, c.anx + (a === 'timeout' ? 6 : 0));
+      await her(c.r, g2);
+    }
+    if(g2 !== S.gen) return;
+    if(deadCheck(a === 'timeout' ? 'chase' : 'reply')) return;
+    await sleep(600);
+    runNode(S.idx + 1);
+  }
+}
+
+/* ================= 進行 ================= */
+function buildPlan(){
+  const evs = shuffle(EVENTS).slice(0, 3);
+  const slots = shuffle(CFG.slots).slice(0, 3).sort((a, b) => a - b);
+  const plan = [];
+  NODES.forEach((n, i) => {
+    plan.push(n);
+    const k = slots.indexOf(i);
+    if(k >= 0) plan.push(evs[k]);
+  });
+  return plan;
+}
+
+async function runNode(i){
+  if(S.over) return;
+  if(i >= S.plan.length) return morning();
+  S.idx = i; S.timeouts = 0;
+  const n = S.plan[i], g = ++S.gen;
+  const prevClock = S.clock;
+  setClock(n.time || addMin(S.clock, 4 + Math.floor(Math.random() * 6)));
+  if(hourOf(prevClock) >= 12 && hourOf(S.clock) < 12) addSys('日付が変わりました');
+  if(i > 0){ apply(0, DIFF[diffKey].creep); if(deadCheck('reply')) return; }
+  setMood(rollMood());
+  if(n.pick) S.pickAns = Math.random() < .5 ? 'A' : 'B';
+  if(n.kind === 'call') return runCall(n, g);
+  for(const p of (n.pre || [])){
+    if(!S.flags[p.flag]) continue;
+    if(!(await her(p.msgs, g))) return;
+    apply(0, p.anx);
+    if(deadCheck('reply')) return;
+  }
+  const ok = await her(n.msgs, g);
+  if(!ok) return;
+  showChoices(n, g);
+  if(n.timing) startTiming(g, n.timing); else startTimer(g);
+}
+
+function morning(){
+  let k;
+  if(S.love >= 90 && S.anx <= 20) k = 'true';
+  else if(S.anx >= 55) k = 'watch';
+  else if(S.love >= 75 && S.anx <= 35) k = 'good';
+  else k = 'normal';
+  setClock(CFG.morningClock);
+  addSys(CFG.morningSys);
+  ending(k);
+}
+
+async function ending(key){
+  if(S.over) return;
+  S.over = true;
+  const g = ++S.gen;
+  stopTimer(); hideChoices();
+  $('#call').hidden = true;
+  const E = ENDINGS[key];
+  S.over = false;
+  await sleep(500);
+  const ok = await her(E.seq, g);
+  S.over = true;
+  if(!ok) return;
+  await sleep(1400);
+  if(g !== S.gen) return;
+  if(!gotEnds.includes(key)){ gotEnds.push(key); saveEnds(gotEnds); }
+  showEnd(key);
+}
+
+function renderColl(el, lbl){
+  el.innerHTML = END_ORDER.map(k => {
+    const got = gotEnds.includes(k), E = ENDINGS[k];
+    return `<span class="${got ? 'got' : ''} ${E.rank === 'BAD' ? 'bad' : ''}">${got ? E.title : '？？？'}</span>`;
+  }).join('');
+  lbl.textContent = `回収したエンディング ${gotEnds.filter(k => ENDINGS[k]).length} / ${END_ORDER.length}`;
+}
+
+function showEnd(key){
+  const E = ENDINGS[key];
+  const r = $('#endRank'); r.textContent = E.rank + ' END'; r.className = 'rank ' + E.rank;
+  const h = $('#endTitle'); h.textContent = E.title; h.className = E.rank === 'BAD' ? 'bad' : '';
+  $('#endDesc').textContent = E.desc;
+  $('#endTip').textContent = E.tip;
+  $('#sLove').textContent = S.love; $('#sAnx').textContent = S.anx;
+  $('#sIgn').textContent = S.ignored; $('#sRep').textContent = S.replies;
+  renderColl($('#collEnd'), $('#collLbl2'));
+  const dl = { yuru:'ゆるめ', normal:'ふつう', oni:'鬼' }[diffKey];
+  const txt = `『${CFG.shareTitle}』（${dl}）で【${E.title}】になりました。\n好感${S.love} / ${CFG.labelB}${S.anx} / 既読無視${S.ignored}回`;
+  $('#shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt + '\n' + location.href.split('#')[0]);
+  $('#end').hidden = false;
+  $('#end').scrollTop = 0;
+}
+
+function start(){
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); }catch(e){ audio = null; }
+  S = { love:CFG.startLove, anx:CFG.startAnx, idx:-1, gen:0, ignored:0, replies:0, free:0, timeouts:0, clock:CFG.prelude[0][2], over:false,
+        mood:'amae', flags:{}, shownAt:0, fastWarn:0, lastFree:'', lastCat:'', pickAns:'A', zeroAt:0, zeroPassed:false, timing:'', plan:buildPlan() };
+  [...skips].forEach(f => f());
+  stopTimer(); hideChoices();
+  log.innerHTML = '';
+  $('#title').hidden = true; $('#end').hidden = true; $('#call').hidden = true;
+  $('#chat').hidden = false;
+  setMood('amae');
+  renderMeters();
+  const d = document.createElement('div'); d.className = 'day'; d.textContent = CFG.day; log.appendChild(d);
+  for(const [who, item, clock] of CFG.prelude){
+    setClock(clock);
+    if(who === 'me'){ addRow('me', item).querySelector('.rd').hidden = false; }
+    else addRow('her', item);
+  }
+  setTimeout(() => runNode(0), 1200);
+}
+
+function toTitle(){
+  if(S){ S.over = true; S.gen++; }
+  stopTimer(); hideChoices();
+  $('#chat').hidden = true; $('#end').hidden = true; $('#call').hidden = true;
+  $('#title').hidden = false;
+  renderColl($('#collTitle'), $('#collLbl'));
+}
+
+$('#diff').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  diffKey = b.dataset.d;
+  $('#diff').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#startBtn').addEventListener('click', start);
+$('#againBtn').addEventListener('click', start);
+$('#titleBtn').addEventListener('click', toTitle);
+$('#backBtn').addEventListener('click', toTitle);
+renderColl($('#collTitle'), $('#collLbl'));
+})();
+</script>
+</body>
+</html>
